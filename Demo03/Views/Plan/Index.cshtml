@@ -1,0 +1,96 @@
+@model IEnumerable<Demo03.Models.Plan>
+
+@{
+    ViewData["Title"] = "Plans";
+}
+
+<div class="route-page-header d-flex align-items-start justify-content-between gap-3">
+    <div>
+        <h1 class="route-page-title">Plans</h1>
+        <div class="route-title-accent"></div>
+        <p class="route-page-subtitle">What members can subscribe to</p>
+    </div>
+    <a class="btn route-button-save px-4" asp-controller="Plan" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i>Add new plan
+    </a>
+</div>
+
+<div class="route-info-banner mb-4">
+    <i class="bi bi-shield-lock-fill"></i>
+    <span>A plan with active or upcoming memberships is locked: it can't be edited or deactivated until those memberships end. Inactive plans can't be sold or edited.</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="route-card route-empty-state rounded-4 shadow-sm border-0 p-5 text-center">
+        <div class="route-empty-icon"><i class="bi bi-journal-plus"></i></div>
+        <h2 class="h5 mt-3">No plans yet</h2>
+        <p class="text-muted mb-4">Create your first subscription plan to start offering memberships.</p>
+        <a class="btn route-button-save px-4" asp-controller="Plan" asp-action="Create">
+            <i class="bi bi-plus-lg me-1"></i>Add your first plan
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var plan in Model)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="route-plan-card rounded-4 shadow-sm border-0 p-4 h-100">
+                    <div class="d-flex align-items-start justify-content-between gap-3">
+                        <h2 class="route-plan-card-name">@plan.Name</h2>
+                        @if (plan.IsActive)
+                        {
+                            <span class="route-status route-status-active">• Active</span>
+                        }
+                        else
+                        {
+                            <span class="route-status route-status-inactive">• Inactive</span>
+                        }
+                    </div>
+
+                    <div class="route-plan-card-price">
+                        <span>@plan.Price.ToString("N0")</span>
+                        <small>EGP</small>
+                    </div>
+
+                    <div class="route-plan-card-details">
+                        <div class="route-plan-duration">
+                            <i class="bi bi-calendar3"></i>
+                            <span>@plan.DurationDays days</span>
+                        </div>
+                        <p>@plan.Description</p>
+                    </div>
+
+                    <hr class="route-plan-divider" />
+
+                    @if (plan.IsActive)
+                    {
+                        <div class="d-flex gap-2">
+                            <a class="btn route-button-edit flex-fill"
+                               asp-controller="Plan"
+                               asp-action="Edit"
+                               asp-route-id="@plan.Id">
+                                <i class="bi bi-pencil-square me-1"></i>Edit
+                            </a>
+                            <form class="flex-fill" asp-controller="Plan" asp-action="ToggleStatus" asp-route-id="@plan.Id" method="post">
+                                <button type="submit" class="btn route-button-deactivate w-100">
+                                    <i class="bi bi-pause-circle me-1"></i>Deactivate
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-controller="Plan" asp-action="ToggleStatus" asp-route-id="@plan.Id" method="post">
+                            <button type="submit" class="btn route-button-activate w-100">
+                                <i class="bi bi-check-circle me-1"></i>Activate
+                            </button>
+                        </form>
+                    }
+                </article>
+            </div>
+        }
+    </div>
+}
